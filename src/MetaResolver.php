@@ -15,8 +15,8 @@ final class MetaResolver
      * @return array{data: array|Arrayable, meta: array}
      */
     public static function resolve(
-        array|Arrayable|Paginator|LengthAwarePaginator|CursorPaginator $data,
-        array|Arrayable|Paginator|LengthAwarePaginator|CursorPaginator $meta = [],
+        array|Arrayable|CursorPaginator|LengthAwarePaginator|Paginator $data,
+        array|Arrayable|CursorPaginator|LengthAwarePaginator|Paginator $meta = [],
     ): array {
         if (self::isPaginator($data)) {
             $additionalMeta = self::isPaginator($meta) ? [] : self::asArray($meta);
@@ -44,7 +44,7 @@ final class MetaResolver
      * Keep the native Laravel paginator metadata; exclude data because it has
      * its own (configurable) top-level key in the responder envelope.
      */
-    public static function extractPagination(Paginator|LengthAwarePaginator|CursorPaginator $paginator): array
+    public static function extractPagination(CursorPaginator|LengthAwarePaginator|Paginator $paginator): array
     {
         $pagination = $paginator->toArray();
         unset($pagination['data']);

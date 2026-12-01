@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Http\JsonResponse;
 use Pepperfm\ApiBaseResponder\ResponseBuilder;
 
-test('response with explicit data key', function () {
+test('response with explicit data key', function (): void {
     $builder = ResponseBuilder::make()->withDataKey('users');
 
     $response = $builder->response(['name' => 'John']);
@@ -19,7 +19,7 @@ test('response with explicit data key', function () {
     expect($response->getStatusCode())->toBe(JsonResponse::HTTP_OK);
 });
 
-test('response with forMethod singular', function () {
+test('response with forMethod singular', function (): void {
     config()->set('laravel-api-responder.using_for_rest', true);
 
     $builder = ResponseBuilder::make()->forMethod('show');
@@ -29,7 +29,7 @@ test('response with forMethod singular', function () {
     expect($data)->toHaveKeys(['entity', 'meta', 'message']);
 });
 
-test('response with forMethod plural', function () {
+test('response with forMethod plural', function (): void {
     config()->set('laravel-api-responder.using_for_rest', true);
 
     $builder = ResponseBuilder::make()->forMethod('index');
@@ -39,7 +39,7 @@ test('response with forMethod plural', function () {
     expect($data)->toHaveKeys(['entities', 'meta', 'message']);
 });
 
-test('response with forMethod update is singular', function () {
+test('response with forMethod update is singular', function (): void {
     config()->set('laravel-api-responder.using_for_rest', true);
 
     $builder = ResponseBuilder::make()->forMethod('update');
@@ -49,7 +49,7 @@ test('response with forMethod update is singular', function () {
     expect($data)->toHaveKeys(['entity', 'meta', 'message']);
 });
 
-test('response with forMethod respects using_for_rest=false', function () {
+test('response with forMethod respects using_for_rest=false', function (): void {
     config()->set('laravel-api-responder.using_for_rest', false);
 
     $builder = ResponseBuilder::make()->forMethod('show');
@@ -59,7 +59,7 @@ test('response with forMethod respects using_for_rest=false', function () {
     expect($data)->toHaveKeys(['entities', 'meta', 'message']);
 });
 
-test('response withoutWrapping spreads data into root', function () {
+test('response withoutWrapping spreads data into root', function (): void {
     $builder = ResponseBuilder::make()->withoutWrapping();
     $response = $builder->response(['id' => 1, 'name' => 'John']);
     $data = $response->getData(true);
@@ -69,7 +69,7 @@ test('response withoutWrapping spreads data into root', function () {
         ->not->toHaveKey('entities');
 });
 
-test('response withoutWrapping via config', function () {
+test('response withoutWrapping via config', function (): void {
     config()->set('laravel-api-responder.without_wrapping', true);
 
     $builder = ResponseBuilder::make();
@@ -81,7 +81,7 @@ test('response withoutWrapping via config', function () {
         ->not->toHaveKey('entities');
 });
 
-test('stored returns HTTP 201', function () {
+test('stored returns HTTP 201', function (): void {
     $builder = ResponseBuilder::make()->withDataKey('user');
     $response = $builder->stored(['id' => 1, 'name' => 'John']);
     $data = $response->getData(true);
@@ -91,14 +91,14 @@ test('stored returns HTTP 201', function () {
         ->and($data)->toHaveKey('user');
 });
 
-test('deleted returns HTTP 204 with no JSON body', function () {
+test('deleted returns HTTP 204 with no JSON body', function (): void {
     $response = ResponseBuilder::make()->deleted();
 
     expect($response->getStatusCode())->toBe(JsonResponse::HTTP_NO_CONTENT)
         ->and($response->getContent())->toBe('');
 });
 
-test('custom data keys via config', function () {
+test('custom data keys via config', function (): void {
     config()->set('laravel-api-responder.plural_data_key', 'items');
     config()->set('laravel-api-responder.singular_data_key', 'item');
 
@@ -109,7 +109,7 @@ test('custom data keys via config', function () {
         ->and($singular->getData(true))->toHaveKey('item');
 });
 
-test('response with custom message and status code', function () {
+test('response with custom message and status code', function (): void {
     $builder = ResponseBuilder::make()->withDataKey('result');
     $response = $builder->response(
         ['key' => 'value'],
@@ -125,7 +125,7 @@ test('response with custom message and status code', function () {
         ->and($data['result'])->toBe(['key' => 'value']);
 });
 
-test('raw returns payload without envelope fields', function () {
+test('raw returns payload without envelope fields', function (): void {
     $builder = ResponseBuilder::make()->withDataKey('ignored');
     $response = $builder->raw([
         ['id' => 1],
@@ -141,7 +141,7 @@ test('raw returns payload without envelope fields', function () {
         ->and($data)->not->toHaveKeys(['ignored', 'entities', 'meta', 'message']);
 });
 
-test('fromAction reads #[ResponseDataKey] attribute', function () {
+test('fromAction reads #[ResponseDataKey] attribute', function (): void {
     $builder = ResponseBuilder::make()->fromAction(
         \Pepperfm\ApiBaseResponder\Tests\Fixtures\AttributeController::class,
         'customKey'
@@ -153,7 +153,7 @@ test('fromAction reads #[ResponseDataKey] attribute', function () {
     expect($data)->toHaveKey('my_items');
 });
 
-test('fromAction reads #[ResponseDataKey] without param defaults to entity', function () {
+test('fromAction reads #[ResponseDataKey] without param defaults to entity', function (): void {
     $builder = ResponseBuilder::make()->fromAction(
         \Pepperfm\ApiBaseResponder\Tests\Fixtures\AttributeController::class,
         'defaultKey'
@@ -165,7 +165,7 @@ test('fromAction reads #[ResponseDataKey] without param defaults to entity', fun
     expect($data)->toHaveKey('entity');
 });
 
-test('fromAction reads #[WithoutWrapping] attribute', function () {
+test('fromAction reads #[WithoutWrapping] attribute', function (): void {
     $builder = ResponseBuilder::make()->fromAction(
         \Pepperfm\ApiBaseResponder\Tests\Fixtures\AttributeController::class,
         'noWrap'
@@ -179,7 +179,7 @@ test('fromAction reads #[WithoutWrapping] attribute', function () {
         ->not->toHaveKey('entities');
 });
 
-test('fromAction uses REST convention when no attributes', function () {
+test('fromAction uses REST convention when no attributes', function (): void {
     config()->set('laravel-api-responder.using_for_rest', true);
 
     $builder = ResponseBuilder::make()->fromAction(
@@ -193,7 +193,7 @@ test('fromAction uses REST convention when no attributes', function () {
     expect($data)->toHaveKey('entity');
 });
 
-test('fromAction via ApiBaseResponder shortcut', function () {
+test('fromAction via ApiBaseResponder shortcut', function (): void {
     $responder = app(\Pepperfm\ApiBaseResponder\Contracts\ResponseContract::class);
 
     $response = $responder->fromAction(
@@ -206,7 +206,7 @@ test('fromAction via ApiBaseResponder shortcut', function () {
     expect($data)->toHaveKey('my_items');
 });
 
-test('fromAction auto-detects caller — #[ResponseDataKey]', function () {
+test('fromAction auto-detects caller — #[ResponseDataKey]', function (): void {
     /** @var \Pepperfm\ApiBaseResponder\Tests\Fixtures\AttributeController $controller */
     $controller = $this->app->make(\Pepperfm\ApiBaseResponder\Tests\Fixtures\AttributeController::class);
 
@@ -215,7 +215,7 @@ test('fromAction auto-detects caller — #[ResponseDataKey]', function () {
     expect($data)->toHaveKey('my_items');
 });
 
-test('fromAction auto-detects caller — #[WithoutWrapping]', function () {
+test('fromAction auto-detects caller — #[WithoutWrapping]', function (): void {
     /** @var \Pepperfm\ApiBaseResponder\Tests\Fixtures\AttributeController $controller */
     $controller = $this->app->make(\Pepperfm\ApiBaseResponder\Tests\Fixtures\AttributeController::class);
 
@@ -226,7 +226,7 @@ test('fromAction auto-detects caller — #[WithoutWrapping]', function () {
         ->not->toHaveKey('entities');
 });
 
-test('fromAction auto-detects caller — REST convention for show', function () {
+test('fromAction auto-detects caller — REST convention for show', function (): void {
     config()->set('laravel-api-responder.using_for_rest', true);
 
     /** @var \Pepperfm\ApiBaseResponder\Tests\Fixtures\AttributeController $controller */
@@ -237,7 +237,7 @@ test('fromAction auto-detects caller — REST convention for show', function () 
     expect($data)->toHaveKey('entity');
 });
 
-test('builder via ApiBaseResponder build()', function () {
+test('builder via ApiBaseResponder build()', function (): void {
     /** @var \Pepperfm\ApiBaseResponder\Contracts\ResponseContract $responder */
     $responder = app(\Pepperfm\ApiBaseResponder\Contracts\ResponseContract::class);
 
@@ -247,7 +247,7 @@ test('builder via ApiBaseResponder build()', function () {
     expect($data)->toHaveKeys(['users', 'meta', 'message']);
 });
 
-test('builder via ApiBaseResponder forMethod() shortcut', function () {
+test('builder via ApiBaseResponder forMethod() shortcut', function (): void {
     /** @var \Pepperfm\ApiBaseResponder\Contracts\ResponseContract $responder */
     $responder = app(\Pepperfm\ApiBaseResponder\Contracts\ResponseContract::class);
 
@@ -257,7 +257,7 @@ test('builder via ApiBaseResponder forMethod() shortcut', function () {
     expect($data)->toHaveKeys(['entity', 'meta', 'message']);
 });
 
-test('builder via ApiBaseResponder withDataKey() shortcut', function () {
+test('builder via ApiBaseResponder withDataKey() shortcut', function (): void {
     /** @var \Pepperfm\ApiBaseResponder\Contracts\ResponseContract $responder */
     $responder = app(\Pepperfm\ApiBaseResponder\Contracts\ResponseContract::class);
 
@@ -267,28 +267,28 @@ test('builder via ApiBaseResponder withDataKey() shortcut', function () {
     expect($data)->toHaveKeys(['products', 'meta', 'message']);
 });
 
-test('builder accepts Arrayable payloads', function () {
+test('builder accepts Arrayable payloads', function (): void {
     $response = ResponseBuilder::make()->withDataKey('users')
         ->response(collect([['id' => 1]]));
 
     expect($response->getData(true)['users'])->toBe([['id' => 1]]);
 });
 
-test('builder rejects reserved envelope data keys', function () {
+test('builder rejects reserved envelope data keys', function (): void {
     expect(fn() => ResponseBuilder::make()->withDataKey('message'))
         ->toThrow(\InvalidArgumentException::class)
         ->and(fn() => ResponseBuilder::make()->withDataKey('meta'))
         ->toThrow(\InvalidArgumentException::class);
 });
 
-test('unwrapped responses reject conflicting keys rather than discarding data', function () {
+test('unwrapped responses reject conflicting keys rather than discarding data', function (): void {
     expect(fn() => ResponseBuilder::make()->withoutWrapping()->response(['meta' => 'payload']))
         ->toThrow(\InvalidArgumentException::class)
         ->and(fn() => ResponseBuilder::make()->withoutWrapping()->response(['message' => 'payload']))
         ->toThrow(\InvalidArgumentException::class);
 });
 
-test('unwrapped root lists must use raw()', function () {
+test('unwrapped root lists must use raw()', function (): void {
     expect(fn() => ResponseBuilder::make()->withoutWrapping()->response([['id' => 1]]))
         ->toThrow(\InvalidArgumentException::class);
 
@@ -296,13 +296,13 @@ test('unwrapped root lists must use raw()', function () {
         ->toBe([['id' => 1]]);
 });
 
-test('fromAction via facade uses the original controller method', function () {
+test('fromAction via facade uses the original controller method', function (): void {
     $controller = app(\Pepperfm\ApiBaseResponder\Tests\Fixtures\AttributeController::class);
 
     expect($controller->facadeKey()->getData(true))->toHaveKey('facade_users');
 });
 
-test('the config controls singular REST action names', function () {
+test('the config controls singular REST action names', function (): void {
     config()->set('laravel-api-responder.methods_for_singular_key', ['detail']);
     config()->set('laravel-api-responder.singular_data_key', 'result');
 

@@ -4,7 +4,6 @@ vendor
 .phpunit.cache
 composer.lock
 .editorconfig
-.php_cs
 .env
 workbench
 ray.php

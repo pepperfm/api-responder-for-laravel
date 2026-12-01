@@ -7,11 +7,8 @@ namespace Pepperfm\ApiBaseResponder;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Facade;
-use InvalidArgumentException;
-use LogicException;
 use Pepperfm\ApiBaseResponder\Attributes\ResponseDataKey;
 use Pepperfm\ApiBaseResponder\Attributes\WithoutWrapping;
-use ReflectionMethod;
 
 final class ResponseBuilder
 {
@@ -29,7 +26,7 @@ final class ResponseBuilder
     public function withDataKey(string $key): self
     {
         if ($key === '' || in_array($key, ['meta', 'message'], true)) {
-            throw new InvalidArgumentException('The data key must be nonempty and cannot be meta or message.');
+            throw new \InvalidArgumentException('The data key must be nonempty and cannot be meta or message.');
         }
 
         $this->dataKey = $key;
@@ -73,10 +70,10 @@ final class ResponseBuilder
         }
 
         if ($class === null || $method === null) {
-            throw new LogicException('Unable to determine action. Pass class and method explicitly to fromAction().');
+            throw new \LogicException('Unable to determine action. Pass class and method explicitly to fromAction().');
         }
 
-        $action = new ReflectionMethod($class, $method);
+        $action = new \ReflectionMethod($class, $method);
         $this->methodName = $method;
 
         if ($attribute = ($action->getAttributes(ResponseDataKey::class)[0] ?? null)) {
@@ -107,17 +104,17 @@ final class ResponseBuilder
 
         if ($this->shouldDisableWrapping()) {
             if ($payload !== [] && array_is_list($payload)) {
-                throw new InvalidArgumentException('Unwrapped responses need associative data; use raw() for lists.');
+                throw new \InvalidArgumentException('Unwrapped responses need associative data; use raw() for lists.');
             }
 
             if (array_key_exists('meta', $payload) || array_key_exists('message', $payload)) {
-                throw new InvalidArgumentException('Unwrapped data cannot contain meta or message; use raw() instead.');
+                throw new \InvalidArgumentException('Unwrapped data cannot contain meta or message; use raw() instead.');
             }
         } else {
             $key = $this->resolveDataKey();
 
             if ($key === '' || in_array($key, ['meta', 'message'], true)) {
-                throw new InvalidArgumentException('Configured data key cannot be empty, meta or message.');
+                throw new \InvalidArgumentException('Configured data key cannot be empty, meta or message.');
             }
 
             $payload = [$key => $payload];

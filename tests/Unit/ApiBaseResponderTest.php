@@ -12,7 +12,7 @@ use Pepperfm\ApiBaseResponder\Tests\Fixtures\ExampleController;
 
 use function Pest\Laravel\get;
 
-test('actual responder formats an envelope', function () {
+test('actual responder formats an envelope', function (): void {
     $response = app(ResponseContract::class)->response(
         collect([['id' => 1]]),
         ['foo' => 'bar'],
@@ -27,7 +27,7 @@ test('actual responder formats an envelope', function () {
         ]);
 });
 
-test('configurable singular and plural keys remain available', function () {
+test('configurable singular and plural keys remain available', function (): void {
     config()->set('laravel-api-responder.plural_data_key', 'items');
     config()->set('laravel-api-responder.singular_data_key', 'item');
 
@@ -38,7 +38,7 @@ test('configurable singular and plural keys remain available', function () {
         ->and($responder->withDataKey('custom')->response(['id' => 1])->getData(true))->toHaveKey('custom');
 });
 
-test('REST action naming is opt-in and respects config', function () {
+test('REST action naming is opt-in and respects config', function (): void {
     $responder = app(ResponseContract::class);
 
     expect($responder->response(['id' => 1])->getData(true))->toHaveKey('entities')
@@ -49,7 +49,7 @@ test('REST action naming is opt-in and respects config', function () {
     expect($responder->forMethod('show')->response(['id' => 1])->getData(true))->toHaveKey('entities');
 });
 
-test('real controller works through method-based builder', function () {
+test('real controller works through method-based builder', function (): void {
     $controller = app(ExampleController::class);
 
     expect($controller->index()->getData(true))->toHaveKey('entities')
@@ -57,7 +57,7 @@ test('real controller works through method-based builder', function () {
         ->and($controller->update()->getData(true))->toHaveKey('entity');
 });
 
-test('raw accepts collections and preserves the exact payload', function () {
+test('raw accepts collections and preserves the exact payload', function (): void {
     $response = app(ResponseContract::class)->raw(collect([
         'id' => 1,
         'message' => 'untouched',
@@ -66,7 +66,7 @@ test('raw accepts collections and preserves the exact payload', function () {
     expect($response->getData(true))->toBe(['id' => 1, 'message' => 'untouched']);
 });
 
-test('error response uses the requested status and validation details', function () {
+test('error response uses the requested status and validation details', function (): void {
     $response = app(ResponseContract::class)->error('Invalid', 422, ['email' => ['Required']]);
 
     expect($response->getStatusCode())->toBe(422)
@@ -76,21 +76,21 @@ test('error response uses the requested status and validation details', function
         ]);
 });
 
-test('stored supports Laravel collections and responds with 201', function () {
+test('stored supports Laravel collections and responds with 201', function (): void {
     $response = app(ResponseContract::class)->stored(collect(['id' => 42]));
 
     expect($response->getStatusCode())->toBe(JsonResponse::HTTP_CREATED)
         ->and($response->getData(true)['entities'])->toBe(['id' => 42]);
 });
 
-test('deleted returns an actually empty HTTP 204', function () {
+test('deleted returns an actually empty HTTP 204', function (): void {
     $response = app(ResponseContract::class)->deleted();
 
     expect($response->getStatusCode())->toBe(JsonResponse::HTTP_NO_CONTENT)
         ->and($response->getContent())->toBe('');
 });
 
-test('length aware paginator can be passed directly', function () {
+test('length aware paginator can be passed directly', function (): void {
     $paginator = new LengthAwarePaginator(
         items: [['id' => 1], ['id' => 2]],
         total: 8,
@@ -104,7 +104,7 @@ test('length aware paginator can be passed directly', function () {
         ->and($response['meta']['pagination']['last_page'])->toBe(4);
 });
 
-test('simple paginator works and does not pretend to have totals', function () {
+test('simple paginator works and does not pretend to have totals', function (): void {
     $paginator = new Paginator(
         items: [['id' => 1], ['id' => 2], ['id' => 3]],
         perPage: 2,
@@ -118,7 +118,7 @@ test('simple paginator works and does not pretend to have totals', function () {
         ->and($response['meta']['pagination'])->not->toHaveKey('total');
 });
 
-test('cursor paginator works', function () {
+test('cursor paginator works', function (): void {
     $paginator = new CursorPaginator(
         items: [['id' => 1], ['id' => 2], ['id' => 3]],
         perPage: 2,
@@ -131,7 +131,7 @@ test('cursor paginator works', function () {
         ->and($response['meta']['pagination'])->toHaveKeys(['next_cursor', 'next_page_url']);
 });
 
-test('mapped collection can be paired with the original paginator', function () {
+test('mapped collection can be paired with the original paginator', function (): void {
     $paginator = new LengthAwarePaginator([['id' => 1]], 12, 1, 1);
     $mapped = collect([['username' => 'anna']]);
 
@@ -141,7 +141,7 @@ test('mapped collection can be paired with the original paginator', function () 
         ->and($response['meta']['pagination']['total'])->toBe(12);
 });
 
-test('custom metadata survives pagination', function () {
+test('custom metadata survives pagination', function (): void {
     $paginator = new LengthAwarePaginator([['id' => 1]], 1, 1, 1);
 
     $response = app(ResponseContract::class)->paginated($paginator, [
@@ -152,19 +152,19 @@ test('custom metadata survives pagination', function () {
         ->and($response['meta']['pagination']['total'])->toBe(1);
 });
 
-test('facade remains supported', function () {
+test('facade remains supported', function (): void {
     expect(BaseResponse::withDataKey('people')->response([['id' => 1]])->getData(true))
         ->toHaveKey('people');
 });
 
-test('the package does not overwrite request Accept headers', function () {
+test('the package does not overwrite request Accept headers', function (): void {
     $response = get(route('api.accept'), ['Accept' => 'text/html']);
 
     expect($response->json('accept'))->toBe('text/html')
         ->and($response->headers->get('content-type'))->toContain('application/json');
 });
 
-test('response content type remains JSON', function () {
+test('response content type remains JSON', function (): void {
     $response = get(route('api.users.index'));
 
     expect($response->headers->get('content-type'))->toContain('application/json');

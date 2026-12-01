@@ -28,7 +28,6 @@
         "illuminate/support": "^13.0"
     },
     "require-dev": {
-        "laravel/pint": "^1.16",
         "orchestra/testbench": "^11.0",
         "pestphp/pest": "^5.0",
         "pestphp/pest-plugin-laravel": "^5.0"
@@ -45,8 +44,15 @@
     },
     "scripts": {
         "test": "vendor/bin/pest",
-        "lint": "vendor/bin/pint --test",
-        "format": "vendor/bin/pint",
+        "lint": [
+            "pun format --test",
+            "pun lint"
+        ],
+        "format": [
+            "pun format",
+            "pun lint --fix",
+            "pun format"
+        ],
         "test-coverage": "vendor/bin/pest --coverage"
     },
     "config": {

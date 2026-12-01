@@ -66,8 +66,8 @@ class ApiBaseResponder implements ResponseContract
     }
 
     public function paginated(
-        array|Arrayable|Paginator|LengthAwarePaginator|CursorPaginator $data,
-        array|Arrayable|Paginator|LengthAwarePaginator|CursorPaginator $meta = [],
+        array|Arrayable|CursorPaginator|LengthAwarePaginator|Paginator $data,
+        array|Arrayable|CursorPaginator|LengthAwarePaginator|Paginator $meta = [],
         string $message = 'Success',
         int $httpStatusCode = JsonResponse::HTTP_OK,
     ): JsonResponse {
